@@ -1,0 +1,433 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --wuna-forest: #263D32;
+  --wuna-leaf: #5FA052;
+  --wuna-cocoa: #7B4F3E;
+  --wuna-cocoa-mid: #8E6151;
+  --wuna-cocoa-deep: #4A2E23;
+  --wuna-sand-bg: #E1B97B;
+  --wuna-ivory: #FFFDF8;
+  --wuna-sand: #B69A72;
+  --wuna-sage: #D9E2D8;
+  --wuna-white: #FFFFFF;
+  --wuna-charcoal: #1E1916;
+  --wuna-canvas: #E1B97B;
+  --wuna-surface: rgba(255, 255, 255, 0.84);
+  --wuna-surface-muted: rgba(244, 238, 229, 0.82);
+  --wuna-border: rgba(255, 255, 255, 0.65);
+  --wuna-text: #1E1916;
+  --wuna-text-muted: #6E625A;
+}
+
+.dark {
+  --wuna-canvas: #241712;
+  --wuna-surface: rgba(46, 30, 24, 0.78);
+  --wuna-surface-muted: rgba(66, 44, 35, 0.72);
+  --wuna-border: rgba(255, 232, 205, 0.16);
+  --wuna-text: #FFF6EB;
+  --wuna-text-muted: #D5BEAD;
+}
+
+@layer base {
+  html {
+    font-family: 'Nunito', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--wuna-canvas);
+    color: var(--wuna-text);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--wuna-canvas);
+    color: var(--wuna-text);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  /* Clean scrollbar-free experience everywhere while keeping wheel/touch scrolling */
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  h1, h2, h3, .font-serif-editorial, .font-display {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Rich animated Muna island-heritage background: sunlit sky, woven bheta lattice, drifting karst shimmer & sea waves */
+.wuna-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 52% at 8% 6%, rgba(255, 241, 198, 0.95) 0%, rgba(255, 241, 198, 0) 65%),
+    radial-gradient(52% 48% at 92% 10%, rgba(92, 178, 102, 0.56) 0%, rgba(92, 178, 102, 0) 68%),
+    radial-gradient(55% 48% at 82% 88%, rgba(164, 96, 68, 0.52) 0%, rgba(164, 96, 68, 0) 70%),
+    radial-gradient(50% 45% at 14% 86%, rgba(56, 174, 219, 0.48) 0%, rgba(56, 174, 219, 0) 68%),
+    linear-gradient(148deg, #F0CE8A 0%, #DFB36B 40%, #C89762 72%, #B5815B 100%);
+}
+
+.dark .wuna-ambient-bg {
+  background:
+    radial-gradient(58% 50% at 12% 10%, rgba(95, 176, 98, 0.34) 0%, rgba(95, 176, 98, 0) 66%),
+    radial-gradient(50% 46% at 88% 16%, rgba(232, 168, 76, 0.3) 0%, rgba(232, 168, 76, 0) 68%),
+    radial-gradient(52% 48% at 22% 86%, rgba(52, 152, 204, 0.28) 0%, rgba(52, 152, 204, 0) 68%),
+    radial-gradient(60% 56% at 68% 84%, rgba(154, 92, 70, 0.48) 0%, rgba(154, 92, 70, 0) 70%),
+    linear-gradient(155deg, #2D1C14 0%, #1F1410 52%, #131B1A 100%);
+}
+
+/* Subtle animated woven Muna bheta diamond lattice shimmering across the sky */
+.wuna-bheta-pattern {
+  position: absolute;
+  inset: -48px;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 6L58 32L32 58L6 32Z' fill='none' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3Cpath d='M32 18L46 32L32 46L18 32Z' fill='none' stroke='%23FFF0C2' stroke-width='1'/%3E%3Ccircle cx='32' cy='32' r='2.4' fill='%23FFF6DC'/%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  animation: wuna-lattice-slide 28s linear infinite;
+}
+
+.dark .wuna-bheta-pattern {
+  opacity: 0.1;
+}
+
+@keyframes wuna-lattice-slide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(72px, 72px, 0);
+  }
+}
+
+.wuna-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(52px);
+  opacity: 0.62;
+  will-change: transform;
+  animation: wuna-drift 12s ease-in-out infinite alternate;
+}
+
+.wuna-blob-green {
+  width: 30rem;
+  height: 30rem;
+  top: -8rem;
+  right: -5rem;
+  background: radial-gradient(circle, #79C966 0%, #489444 70%);
+}
+
+.wuna-blob-amber {
+  width: 26rem;
+  height: 26rem;
+  top: 22%;
+  left: -6rem;
+  background: radial-gradient(circle, #FFD87A 0%, #EBA446 70%);
+  animation-duration: 14s;
+  animation-delay: -3s;
+}
+
+.wuna-blob-cocoa {
+  width: 32rem;
+  height: 32rem;
+  bottom: -9rem;
+  right: 8%;
+  background: radial-gradient(circle, #C1765A 0%, #7B4B38 72%);
+  animation-duration: 16s;
+  animation-delay: -7s;
+}
+
+.wuna-blob-sky {
+  width: 24rem;
+  height: 24rem;
+  bottom: 4%;
+  left: 8%;
+  background: radial-gradient(circle, #5EC8F2 0%, #2D8EBF 70%);
+  opacity: 0.46;
+  animation-duration: 13s;
+  animation-delay: -10s;
+}
+
+.wuna-wave-layer {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -10px;
+  width: 112%;
+  height: 180px;
+  will-change: transform;
+  animation: wuna-wave-sway 14s ease-in-out infinite alternate;
+}
+
+@keyframes wuna-wave-sway {
+  0% {
+    transform: translate3d(-2%, 0, 0);
+  }
+  100% {
+    transform: translate3d(2%, -8px, 0);
+  }
+}
+
+.wuna-float-motif {
+  position: absolute;
+  opacity: 0.28;
+  will-change: transform;
+  animation: wuna-motif-bob 16s ease-in-out infinite alternate;
+}
+
+.dark .wuna-float-motif {
+  opacity: 0.18;
+}
+
+.wuna-sparkle {
+  position: absolute;
+  border-radius: 9999px;
+  background: #FFF9E6;
+  box-shadow: 0 0 12px 3px rgba(255, 240, 190, 0.7);
+  animation: wuna-twinkle 4.5s ease-in-out infinite;
+}
+
+@keyframes wuna-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes wuna-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -26px, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-22px, 20px, 0) scale(0.95);
+  }
+}
+
+@keyframes wuna-motif-bob {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(20px, -24px, 0) rotate(9deg);
+  }
+  100% {
+    transform: translate3d(-16px, 14px, 0) rotate(-7deg);
+  }
+}
+
+/* Liquid Glass Blur Surfaces */
+.liquid-glass {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 251, 245, 0.58) 100%);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 12px 36px rgba(92, 56, 36, 0.14),
+    0 2px 6px rgba(92, 56, 36, 0.06),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.dark .liquid-glass {
+  background: linear-gradient(145deg, rgba(64, 41, 33, 0.74) 0%, rgba(38, 24, 19, 0.66) 100%);
+  border: 1.5px solid rgba(255, 232, 205, 0.2);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 0 rgba(255, 242, 224, 0.16);
+}
+
+.liquid-glass-strong {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 252, 247, 0.8) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 18px 48px rgba(84, 52, 34, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 0.98);
+}
+
+.dark .liquid-glass-strong {
+  background: linear-gradient(160deg, rgba(58, 37, 29, 0.88) 0%, rgba(38, 24, 18, 0.85) 100%);
+  border: 1.5px solid rgba(255, 232, 205, 0.18);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.5),
+    inset 0 1.5px 0 rgba(255, 240, 220, 0.14);
+}
+
+.liquid-glass-chip {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 4px 14px rgba(92, 56, 36, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .liquid-glass-chip {
+  background: rgba(255, 244, 230, 0.1);
+  border: 1px solid rgba(255, 232, 205, 0.16);
+}
+
+.liquid-glass-dark {
+  background: rgba(42, 26, 20, 0.56);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid rgba(255, 238, 222, 0.24);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Tactile bouncy typing indicator dots for WUNA AI chat */
+@keyframes wuna-typing-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: wuna-typing-bounce 1.2s infinite ease-in-out both;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+/* Custom rounded brightness slider */
+input[type="range"].wuna-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: #2C211C;
+  outline: none;
+}
+
+input[type="range"].wuna-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #2C211C;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(44, 33, 28, 0.25);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].wuna-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].wuna-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #2C211C;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(44, 33, 28, 0.25);
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.reduce-motion * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .wuna-blob,
+  .wuna-float-motif,
+  .typing-dot {
+    animation: none;
+  }
+}
+
+.leaflet-container {
+  font-family: 'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif;
+  background: #D9E2D8;
+  z-index: 1;
+}
+
+.dark .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06) saturate(0.85);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tactile 3D card flip for Cocokkan Kartu Muna (compositor-only transforms) */
+.wuna-flip-scene {
+  perspective: 900px;
+}
+.wuna-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wuna-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.wuna-flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.wuna-flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wuna-flip-inner {
+    transition: none;
+  }
+}
+

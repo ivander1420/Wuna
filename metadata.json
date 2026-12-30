@@ -1,0 +1,6 @@
+{
+  "name": "WUNA — Muna Digital Cultural Heritage",
+  "description": "Ekosistem digital untuk mendokumentasikan, mempelajari, melestarikan, dan mempromosikan warisan budaya Muna secara terverifikasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
